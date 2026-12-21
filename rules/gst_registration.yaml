@@ -1,0 +1,419 @@
+# GST registration journey: deterministic rules.
+# The LLM never evaluates these. app/logic.py evaluates conditions with
+# three-valued logic (True / False / Unknown). "unclear" is a value the user
+# gave that cannot be resolved by asking again.
+#
+# Condition operators: all, any, not, eq, ne, gt, gte, lt, lte, in, true, false
+# Every rule cites chunk ids from pack/sources.yaml.
+
+journey: gst_registration
+version: 0.1.0
+
+constants:
+  special_category_states_s22: [manipur, mizoram, nagaland, tripura]
+  nt10_excluded_states: [arunachal pradesh, manipur, meghalaya, mizoram, nagaland, puducherry, sikkim, telangana, tripura, uttarakhand]
+
+slots:
+  interstate_supply:
+    type: bool
+    confirm: true
+    question:
+      en: "Do you sell or send your goods to buyers in any other State?"
+      hi: "Kya aap apna maal kisi doosre rajya (State) ke kharidar ko bhejte ya bechte hain?"
+      mr: "Tumhi tumcha maal dusrya rajyatil grahakanna vikta kinva pathavta ka?"
+    why:
+      en: "Selling to another State changes whether registration is compulsory."
+      hi: "Doosre rajya mein bechne se registration zaroori ho jaata hai ya nahin, yeh badal jaata hai."
+      mr: "Dusrya rajyat vikri kelyas nondani anivarya hote ka he badalte."
+  sells_online:
+    type: bool
+    confirm: false
+    question:
+      en: "Do you sell through an online marketplace such as Amazon, Flipkart or Meesho?"
+      hi: "Kya aap Amazon, Flipkart ya Meesho jaise online platform se bhi bechte hain?"
+      mr: "Tumhi Amazon, Flipkart kinva Meesho sarkhya online platform var vikta ka?"
+    why:
+      en: "Online marketplace sellers have their own registration rule."
+      hi: "Online platform par bechne waalon ke liye alag niyam hai."
+      mr: "Online vikretyansathi vegla niyam aahe."
+  online_multi_state:
+    type: bool
+    confirm: false
+    question:
+      en: "Through the online marketplace, do you sell from more than one State?"
+      hi: "Online platform par kya aap ek se zyada rajya se maal bechte hain?"
+      mr: "Online platform var tumhi ekapeksha jast rajyatun vikta ka?"
+    why:
+      en: "The exemption for small online sellers applies only if you sell from one State."
+      hi: "Chhote online vikretaon ki chhoot sirf ek rajya se bechne par milti hai."
+      mr: "Lahan online vikretyanchi soot fakt eka rajyatun vikri kelyas milte."
+  state:
+    type: str
+    confirm: true
+    question:
+      en: "Which State is your business in?"
+      hi: "Aapka vyapar kis rajya (State) mein hai?"
+      mr: "Tumcha vyavsay konatya rajyat aahe?"
+    why:
+      en: "The turnover limit depends on the State."
+      hi: "Turnover ki seema rajya par nirbhar karti hai."
+      mr: "Turnover maryada rajyavar avalambun aahe."
+  turnover_lakh:
+    type: number
+    confirm: true
+    question:
+      en: "Roughly what is your total sales (turnover) this financial year, in lakh rupees?"
+      hi: "Is financial year mein aapki kul bikri (turnover) lagbhag kitne lakh rupaye hai?"
+      mr: "Ya arthik varshat tumchi ekun vikri (turnover) sadharan kiti lakh rupaye aahe?"
+    why:
+      en: "Registration becomes necessary once turnover crosses a limit."
+      hi: "Turnover ek seema paar kare to registration zaroori hota hai."
+      mr: "Turnover maryadechya var gelyas nondani garjechi aahe."
+  goods_only:
+    type: bool
+    unclear_means: conditional
+    invert_yes: true          # the question asks about services: "yes" means NOT goods only
+    confirm: false
+    question:
+      en: "Apart from selling goods, do you also charge for any service, such as grinding or packing other people's material?"
+      hi: "Saamaan bechne ke alawa, kya aap kisi seva ke bhi paise lete hain, jaise doosron ka masala peesna ya pack karna?"
+      mr: "Maal vikanyashivay, tumhi dusryancha masala dalun kinva pack karun denyache paise gheta ka?"
+    clarify:
+      en: "When you grind someone else's spices, do you charge only for the work, while the spices stay theirs?"
+      hi: "Jab aap kisi aur ka masala peeste hain, kya masala unka hi rehta hai aur aap sirf peesne ke paise lete hain?"
+      mr: "Dusryancha masala dalatana masala tyancha rahato ani tumhi fakt dalnyache paise gheta ka?"
+    why:
+      en: "The Rs 40 lakh limit applies only to businesses that supply goods only."
+      hi: "Rs 40 lakh ki seema sirf un vyapariyon par laagu hai jo sirf goods bechte hain."
+      mr: "Rs 40 lakh maryada fakt maal vikanaryansathi aahe."
+  special_goods:
+    type: bool
+    unclear_means: unresolved
+    confirm: false
+    question:
+      en: "Do you sell any ice cream, pan masala, or tobacco products?"
+      hi: "Kya aap ice cream, pan masala ya tambaaku se jude koi product bechte hain?"
+      mr: "Tumhi ice cream, pan masala kinva tambakhu utpadane vikta ka?"
+    why:
+      en: "These products are excluded from the Rs 40 lakh exemption."
+      hi: "In products par Rs 40 lakh ki chhoot nahin milti."
+      mr: "Ya utpadananna Rs 40 lakh soot milat nahi."
+  legal_structure:
+    type: enum
+    values: [proprietorship, partnership, other]
+    yes_value: proprietorship
+    no_value: partnership
+    confirm: false
+    question:
+      en: "Is the business owned by you alone (sole proprietor)? If it's a partnership or company, just say so."
+      hi: "Kya yeh vyapar sirf aapke akele ka hai (proprietor)? Agar partnership ya company hai to bata dijiye."
+      mr: "Ha vyavsay fakt tumcha ekticha aahe ka? Bhagidari kinva company asel tar sanga."
+    why:
+      en: "The documents differ by type of business."
+      hi: "Vyapar ke prakar ke hisaab se documents alag hote hain."
+      mr: "Vyavsayachya prakaranusar kagadpatre vegli astat."
+  premises:
+    type: enum
+    values: [owned, rented, consent]
+    confirm: false
+    question:
+      en: "Is your shop or unit your own, rented, or someone else's place used with their permission?"
+      hi: "Aapki dukaan ya unit apni hai, kiraye ki hai, ya kisi rishtedaar ki jagah unki ijaazat se use karte hain?"
+      mr: "Tumchi dukan swatahachi aahe, bhadyachi aahe, ki dusryachi jaga tyanchya parvanagine vaparta?"
+    why:
+      en: "Proof of business address depends on this."
+      hi: "Vyapar ke pate ka saboot isi par nirbhar karta hai."
+      mr: "Vyavsayachya pattyacha purava yavar avalambun aahe."
+  rent_agreement:
+    type: bool
+    confirm: false
+    question:
+      en: "Do you have a written rent or lease agreement for the place?"
+      hi: "Kya aapke paas jagah ka likhit rent agreement hai?"
+      mr: "Tumchyakade jagecha lekhi bhade karar aahe ka?"
+    why:
+      en: "It is the main proof for rented premises."
+      hi: "Kiraye ki jagah ka mukhya saboot yahi hai."
+      mr: "Bhadyachya jagesathi ha mukhya purava aahe."
+  rent_agreement_registered:
+    type: bool
+    confirm: false
+    question:
+      en: "Is the rent agreement registered at the sub-registrar office?"
+      hi: "Kya rent agreement sub-registrar office mein registered hai?"
+      mr: "Bhade karar sub-registrar karyalayat nondanikrut aahe ka?"
+    why:
+      en: "If it is not registered, the landlord's ID proof is also needed."
+      hi: "Registered na ho to makaan-maalik ka ID proof bhi chahiye."
+      mr: "Nondanikrut nasel tar malakacha olakhpatra pan lagel."
+  bill_in_own_name:
+    type: bool
+    confirm: false
+    question:
+      en: "Is the electricity or water bill of the place in your own name?"
+      hi: "Kya us jagah ka bijli ya paani ka bill aapke apne naam par hai?"
+      mr: "Tya jagecha veej kinva panyache bil tumchya navavar aahe ka?"
+    why:
+      en: "A bill in your name can stand in for some landlord documents."
+      hi: "Aapke naam ka bill kuch makaan-maalik ke documents ki jagah kaam aa sakta hai."
+      mr: "Tumchya navache bil kahi kagadpatranchi jaga gheu shakte."
+  has_premises_bill:
+    type: bool
+    confirm: false
+    question:
+      en: "Do you have any electricity or water bill, property tax receipt or khata copy for this address, in anyone's name?"
+      hi: "Kya is pate ka koi bhi bijli ya paani bill, property tax receipt ya khata copy hai, kisi ke bhi naam par?"
+      mr: "Ya pattyache konatehi veej kinva pani bil, property tax pavti kinva khata prat aahe ka, konachyahi navavar?"
+    why:
+      en: "Without a rent agreement, CBIC asks for an undertaking plus one such document."
+      hi: "Rent agreement ke bina, CBIC ek undertaking aur aisa ek document maangta hai."
+      mr: "Bhade karar nasel tar CBIC ek hami patra ani asa ek kagad magto."
+  wants_composition:
+    type: bool
+    confirm: false
+    ask: never
+  prev_turnover_lakh:
+    type: number
+    confirm: true
+    question:
+      en: "What was your total turnover last financial year, in lakh rupees?"
+      hi: "Pichhle financial year mein aapka kul turnover kitne lakh tha?"
+      mr: "Magil arthik varshat tumcha ekun turnover kiti lakh hota?"
+    why:
+      en: "The composition scheme has a limit on last year's turnover."
+      hi: "Composition scheme mein pichhle saal ke turnover ki seema hai."
+      mr: "Composition yojanet magil varshachya turnoverchi maryada aahe."
+
+# Ordered pathway rules. First TRUE rule wins, unless an earlier undecided rule
+# would give a different outcome: then the engine asks for that rule's facts.
+pathway_rules:
+  - id: P-INTERSTATE
+    when: {true: interstate_supply}
+    outcome: REQUIRED
+    sources: [CGST-S24#i, NT-10-2019#a]
+    explain:
+      en: "You supply goods to another State, so registration is compulsory whatever your turnover."
+      hi: "Aap doosre rajya mein maal bhejte hain, isliye turnover chahe jitna ho, registration zaroori hai."
+      mr: "Tumhi dusrya rajyat maal pathavta, mhanun turnover kahihi aso, nondani anivarya aahe."
+  - id: P-ONLINE-MULTI
+    when: {all: [{true: sells_online}, {true: online_multi_state}]}
+    outcome: REQUIRED
+    sources: [CGST-S24#ix, NT-34-2023#1]
+    explain:
+      en: "You sell online from more than one State, so the small-online-seller exemption does not apply and registration is compulsory."
+      hi: "Aap online ek se zyada rajya se bechte hain, isliye chhote online vikreta ki chhoot nahin milegi aur registration zaroori hai."
+      mr: "Tumhi online ekapeksha jast rajyatun vikta, mhanun nondani anivarya aahe."
+  - id: P-SPECIAL-STATE
+    when: {in: [state, "$special_category_states_s22"]}
+    outcome: UNRESOLVED
+    sources: [CGST-S22#1]
+    explain:
+      en: "Your State is a special category State. Its current turnover limit is not in our verified material, so this needs confirmation from the GST office."
+      hi: "Aapka rajya special category mein hai. Wahan ki abhi ki seema hamare verified documents mein nahin hai, isliye GST office se pushti karni hogi."
+      mr: "Tumche rajya vishesh shrenit aahe. Tithli sadhyachi maryada amchya kagadpatrat nahi, mhanun GST karyalayakadun khatri karavi lagel."
+  - id: P-ABOVE-40
+    when: {gt: [turnover_lakh, 40]}
+    outcome: REQUIRED
+    sources: [CGST-S22#1, NT-10-2019#1]
+    explain:
+      en: "Your turnover is above Rs 40 lakh, the highest limit that can apply, so registration is required."
+      hi: "Aapka turnover Rs 40 lakh se zyada hai, jo sabse oonchi seema hai, isliye registration zaroori hai."
+      mr: "Tumcha turnover Rs 40 lakhpeksha jast aahe, mhanun nondani garjechi aahe."
+  - id: P-UPTO-20
+    when: {lte: [turnover_lakh, 20]}
+    outcome: NOT_REQUIRED
+    sources: [CGST-S22#1, CGST-S25#3]
+    explain:
+      en: "Your turnover is within Rs 20 lakh and no compulsory-registration case applies, so registration is not required right now. You may still register voluntarily."
+      hi: "Aapka turnover Rs 20 lakh ke andar hai aur koi zaroori-registration waala case laagu nahin hota, isliye abhi registration zaroori nahin. Aap chahein to apni marzi se le sakte hain."
+      mr: "Tumcha turnover Rs 20 lakhchya aat aahe, mhanun sadhya nondani garjechi nahi. Tumhi swechhene nondani karu shakta."
+  - id: P-MID-CLASSIFICATION
+    when: {all: [{gt: [turnover_lakh, 20]}, {eq: [special_goods, unclear]}]}
+    outcome: UNRESOLVED
+    sources: [NT-10-2019#b]
+    explain:
+      en: "Whether one of your products counts as pan masala or a tobacco product decides your limit (Rs 20 or 40 lakh). Product classification is for the GST authority to confirm, so we cannot decide it."
+      hi: "Aapka koi product pan masala ya tambaaku product mein aata hai ya nahin, isse aapki seema (Rs 20 ya 40 lakh) tay hoti hai. Product ki classification GST adhikari hi pakki kar sakte hain."
+      mr: "Tumche utpadan pan masala kinva tambakhu shrenit yete ka, yavar maryada tharte. He GST adhikaryanich nishchit karave."
+  - id: P-MID-SPECIAL-GOODS
+    when: {all: [{gt: [turnover_lakh, 20]}, {true: special_goods}]}
+    outcome: REQUIRED
+    sources: [NT-10-2019#b, CGST-S22#1]
+    explain:
+      en: "You sell products excluded from the Rs 40 lakh exemption and your turnover is above Rs 20 lakh, so registration is required."
+      hi: "Aap aise product bechte hain jin par Rs 40 lakh ki chhoot nahin hai, aur turnover Rs 20 lakh se zyada hai, isliye registration zaroori hai."
+      mr: "Tumhi Rs 40 lakh soot nasaleli utpadane vikta ani turnover Rs 20 lakhpeksha jast aahe, mhanun nondani garjechi aahe."
+  - id: P-MID-STATE-EXCLUDED
+    when: {all: [{gt: [turnover_lakh, 20]}, {in: [state, "$nt10_excluded_states"]}]}
+    outcome: REQUIRED
+    sources: [NT-10-2019#c, CGST-S22#1]
+    explain:
+      en: "Your State has not adopted the Rs 40 lakh limit and your turnover is above Rs 20 lakh, so registration is required."
+      hi: "Aapke rajya mein Rs 40 lakh ki seema laagu nahin hai aur turnover Rs 20 lakh se zyada hai, isliye registration zaroori hai."
+      mr: "Tumchya rajyat Rs 40 lakh maryada lagu nahi ani turnover Rs 20 lakhpeksha jast aahe."
+  - id: P-MID-SERVICES
+    when: {all: [{gt: [turnover_lakh, 20]}, {false: goods_only}]}
+    outcome: REQUIRED
+    sources: [CGST-S22#1, CGST-S22#P3]
+    explain:
+      en: "You also supply services, so the Rs 20 lakh limit applies, and your turnover is above it. Registration is required."
+      hi: "Aap seva bhi dete hain, isliye Rs 20 lakh ki seema laagu hai aur aapka turnover usse zyada hai. Registration zaroori hai."
+      mr: "Tumhi seva pan deta, mhanun Rs 20 lakh maryada lagu aahe ani turnover tyapeksha jast aahe."
+  - id: P-MID-GOODS-40
+    when:
+      all:
+        - {gt: [turnover_lakh, 20]}
+        - {lte: [turnover_lakh, 40]}
+        - {true: goods_only}
+        - {false: special_goods}
+        - {not: {in: [state, "$nt10_excluded_states"]}}
+    outcome: NOT_REQUIRED
+    sources: [NT-10-2019#1, CGST-S22#P3, CGST-S25#3]
+    explain:
+      en: "You supply goods only, in a State using the Rs 40 lakh limit, and your turnover is within Rs 40 lakh, so registration is not required right now. You may register voluntarily."
+      hi: "Aap sirf goods bechte hain, aapke rajya mein Rs 40 lakh ki seema hai aur turnover usse kam hai, isliye abhi registration zaroori nahin. Chahein to apni marzi se le sakte hain."
+      mr: "Tumhi fakt maal vikta ani turnover Rs 40 lakhchya aat aahe, mhanun sadhya nondani garjechi nahi."
+
+# Requirements and condition checks shown in the decision pack.
+# status: applicable_when -> APPLICABLE, conditional_when -> CONDITIONAL,
+# not_applicable_when -> NOT_APPLICABLE, otherwise UNRESOLVED.
+# kind: check -> statuses MET / CONDITIONAL / NOT_MET / UNRESOLVED.
+requirements:
+  - id: R-INTERSTATE-TRIGGER
+    title: "Compulsory registration for inter-State supply (s.24(i))"
+    applicable_when: {true: interstate_supply}
+    not_applicable_when: {false: interstate_supply}
+    sources: [CGST-S24#i]
+  - id: R-ONLINE-TRIGGER
+    title: "Compulsory registration for online marketplace sellers (s.24(ix))"
+    applicable_when: {all: [{true: sells_online}, {any: [{true: interstate_supply}, {true: online_multi_state}]}]}
+    conditional_when: {all: [{true: sells_online}, {false: interstate_supply}, {false: online_multi_state}]}
+    not_applicable_when: {false: sells_online}
+    conditional_note: "Exempt only while all conditions of Notification 34/2023 are met: no inter-State supply of goods, sales through e-commerce in one State only, a PAN, and an enrolment number on the GST portal before selling."
+    sources: [CGST-S24#ix, NT-34-2023#1]
+  - id: R-40L-EXEMPTION
+    title: "Rs 40 lakh exemption for suppliers of goods only (Notification 10/2019)"
+    applicable_when: {all: [{true: goods_only}, {false: special_goods}, {not: {in: [state, "$nt10_excluded_states"]}}, {false: interstate_supply}]}
+    conditional_when: {any: [{eq: [goods_only, unclear]}]}
+    not_applicable_when: {any: [{false: goods_only}, {true: special_goods}, {in: [state, "$nt10_excluded_states"]}, {true: interstate_supply}]}
+    sources: [NT-10-2019#1, NT-10-2019#a, NT-10-2019#b, NT-10-2019#c]
+  - id: R-APPLY-30-DAYS
+    title: "Apply within 30 days of becoming liable"
+    applicable_when: {eq: [_pathway, REQUIRED]}
+    conditional_when: {eq: [_pathway, CONDITIONAL]}
+    not_applicable_when: {eq: [_pathway, NOT_REQUIRED]}
+    sources: [CGST-S25#1]
+  - id: R-PAN
+    title: "PAN needed to register"
+    applicable_when: {in: [_pathway, [REQUIRED, CONDITIONAL, UNRESOLVED]]}
+    not_applicable_when: {eq: [_pathway, NOT_REQUIRED]}
+    sources: [CGST-S25#6]
+  - id: R-AADHAAR
+    title: "Aadhaar authentication of the applicant"
+    applicable_when: {in: [_pathway, [REQUIRED, CONDITIONAL, UNRESOLVED]]}
+    not_applicable_when: {eq: [_pathway, NOT_REQUIRED]}
+    sources: [CGST-S25#6]
+  - id: R-VOLUNTARY
+    title: "Option to register voluntarily"
+    applicable_when: {eq: [_pathway, NOT_REQUIRED]}
+    not_applicable_when: {eq: [_pathway, REQUIRED]}
+    sources: [CGST-S25#3]
+
+# Condition checks for the composition scheme, evaluated only if the user asks about it.
+composition_checks:
+  only_if: {true: wants_composition}
+  checks:
+    - id: C-NO-INTERSTATE
+      title: "No inter-State outward supplies (s.10(2)(c))"
+      met_when: {false: interstate_supply}
+      not_met_when: {true: interstate_supply}
+      sources: [CGST-S10#2c]
+      not_met_explain:
+        en: "You sell to another State. The composition scheme is not open to anyone making inter-State outward supplies, so you would register under the normal scheme. If you stopped all inter-State sales, this condition would change."
+        hi: "Aap doosre rajya mein bechte hain. Composition scheme un logon ke liye nahin hai jo doosre rajya mein supply karte hain, isliye aapka registration normal scheme mein hoga. Agar aap doosre rajya mein bechna band karein, to yeh shart badal sakti hai."
+        mr: "Tumhi dusrya rajyat vikta. Composition yojana dusrya rajyat purvatha karnaryansathi nahi, mhanun nondani samanya yojanet hoil."
+    - id: C-TURNOVER-LIMIT
+      title: "Last year's turnover within the composition limit (s.10(1), Notification 14/2019)"
+      met_when: {lte: [prev_turnover_lakh, 150]}
+      not_met_when: {gt: [prev_turnover_lakh, 150]}
+      sources: [CGST-S10#limit, NT-14-2019#1]
+      not_met_explain:
+        en: "Last year's turnover is above the Rs 1.5 crore composition limit."
+        hi: "Pichhle saal ka turnover Rs 1.5 crore ki seema se zyada hai."
+        mr: "Magil varshacha turnover Rs 1.5 kotichya maryadepeksha jast aahe."
+
+# Documents. required_when decides whether a document is on the checklist.
+# have_slot is the yes/no fact for "the user has it".
+# Premises documents follow CBIC Circular 257/03/2026-GST (Annexure III, FAQ Q.21-Q.25),
+# which is written for applicants and complements Instruction 03/2025-GST.
+documents:
+  - id: D-PAN
+    title: "PAN card of the applicant"
+    required_when: {in: [_pathway, [REQUIRED, CONDITIONAL, UNRESOLVED, VOLUNTARY]]}
+    have_slot: has_pan
+    sources: [CGST-S25#6]
+  - id: D-AADHAAR
+    title: "Aadhaar of the applicant (for authentication)"
+    required_when: {in: [_pathway, [REQUIRED, CONDITIONAL, UNRESOLVED, VOLUNTARY]]}
+    have_slot: has_aadhaar
+    sources: [CGST-S25#6]
+  - id: D-PARTNERSHIP-DEED
+    title: "Partnership deed"
+    required_when: {eq: [legal_structure, partnership]}
+    have_slot: has_partnership_deed
+    sources: [INS-03-2025#partnership]
+  - id: D-OWN-PROOF
+    title: "One of: latest property tax receipt, municipal khata, electricity bill or water bill, in your name"
+    required_when: {eq: [premises, owned]}
+    have_slot: has_ownership_doc
+    sources: [CIRC-257#annex3-owned]
+  - id: D-RENT-AGREEMENT
+    title: "Rent or lease agreement"
+    required_when: {all: [{eq: [premises, rented]}, {true: rent_agreement}]}
+    have_slot: rent_agreement
+    sources: [CIRC-257#annex3-rented]
+  - id: D-LANDLORD-OWNERSHIP
+    title: "One document in the landlord's name for the premises (property tax receipt, khata, electricity or water bill), as the agreement is not registered"
+    required_when: {all: [{eq: [premises, rented]}, {true: rent_agreement}, {false: rent_agreement_registered}]}
+    have_slot: has_landlord_ownership_doc
+    sources: [CIRC-257#q24, CIRC-257#annex3-rented]
+  - id: D-UNDERTAKING
+    title: "Undertaking that you possess the premises (CBIC standard format, Annexure V of Circular 257)"
+    required_when: {all: [{eq: [premises, rented]}, {false: rent_agreement}]}
+    have_slot: has_undertaking
+    sources: [CIRC-257#q25, CIRC-257#annex5]
+    alternatives:
+      en: "CBIC publishes a standard format for this undertaking (Annexure V of Circular 257/03/2026-GST). Fill it in, sign it, and upload it with a bill or tax receipt for the address."
+      hi: "Iske liye CBIC ka ek tay format hai (Circular 257/03/2026-GST ka Annexure V). Use bharkar sign kijiye, aur pate ke bill ya tax receipt ke saath upload kijiye."
+      mr: "Yasathi CBIC cha tharavik namuna aahe (Circular 257 cha Annexure V). To bharun sahi kara ani pattyachya bil kinva kar pavtisobat upload kara."
+  - id: D-PREMISES-PROOF
+    title: "One proof of the premises for the address (electricity or water bill, property tax receipt or khata)"
+    required_when: {all: [{eq: [premises, rented]}, {false: rent_agreement}]}
+    have_slot: has_premises_bill
+    sources: [CIRC-257#q25, CIRC-257#annex3-noagreement]
+    note_when: {false: bill_in_own_name}
+    note:
+      en: "Your bill is in the owner's name. Circular 257's Annexure III accepts the owner's name, but its FAQ Q.25 asks for a document in your own name. Keep any document in your own name ready, or confirm with the GST office."
+      hi: "Aapka bill maalik ke naam par hai. Circular 257 ka Annexure III maalik ka naam maanta hai, par uska FAQ Q.25 aapke apne naam ka document maangta hai. Apne naam ka koi document ho to taiyar rakhiye, ya GST office se pushti kijiye."
+      mr: "Tumche bil malakachya navavar aahe. Circular 257 cha Annexure III malakache nav manya karto, pan FAQ Q.25 tumchya navacha kagad magto. Tumchya navacha kagad tayar theva kinva GST karyalayakadun khatri kara."
+    alternatives:
+      en: "If you have no bill or tax receipt for the address at all, ask the owner for a consent letter (Annexure VI) and one document in their name instead."
+      hi: "Agar pate ka koi bhi bill ya tax receipt nahin hai, to maalik se consent letter (Annexure VI) aur unke naam ka ek document le lijiye."
+      mr: "Pattyache konatehi bil nasel tar malakakadun sammatipatra (Annexure VI) ani tyanchya navacha ek kagad ghya."
+  - id: D-CONSENT-LETTER
+    title: "Consent letter from the owner (CBIC standard format, Annexure VI of Circular 257)"
+    required_when: {eq: [premises, consent]}
+    have_slot: has_consent_letter
+    sources: [CIRC-257#annex3-consent]
+  - id: D-OWNER-OWNERSHIP
+    title: "One document in the owner's name for the premises (property tax receipt, khata, electricity or water bill)"
+    required_when: {eq: [premises, consent]}
+    have_slot: has_owner_ownership_doc
+    sources: [CIRC-257#annex3-consent]
+
+# Known gaps in the verified pack. Shown in every decision pack.
+pack_limitations:
+  - "Photograph and bank account requirements of FORM GST REG-01 are not yet in the verified pack."
+  - "Inter-State supplies of services and handicraft goods have exemptions that are not yet in the pack; such cases are escalated."
+  - "Current turnover limits for special category States are not in the pack; such cases are escalated."
+  - "Document lists for companies, LLPs, trusts and societies are not yet in the pack."

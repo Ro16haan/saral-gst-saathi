@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST Registration Navigator</title>
+<style>
+  :root { --ink:#1d1f23; --muted:#5d6370; --line:#dde1e7; --accent:#2456a6; --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e; --bg:#f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 auto 0 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } #glass { display: none; } body.glass #glass { display: block; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  #chat { height: calc(100vh - 230px); min-height: 360px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; }
+  .a { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .u { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .meta { font-size: 11px; opacity: .7; margin-top: 4px; }
+  #bar { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); align-items: center; }
+  #mic { width: 64px; height: 64px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 26px; cursor: pointer; flex: none; }
+  #mic.on { background: var(--bad); animation: pulse 1s infinite; } @keyframes pulse { 50% { transform: scale(1.06); } }
+  #text { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  button.s { padding: 8px 12px; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font: inherit; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); font: inherit; }
+  #glass { padding: 14px; font-size: 13px; height: calc(100vh - 110px); overflow-y: auto; }
+  #glass h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+  .REQUIRED { color: var(--ok); } .NOT_REQUIRED { color: var(--muted); } .CONDITIONAL, .PENDING { color: var(--warn); } .UNRESOLVED { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; } td { padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .low { color: var(--warn); } .warn { color: var(--bad); }
+  details { margin-top: 10px; } textarea { width: 100%; font: 12px monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GST Registration Navigator <span style="font-weight:400;color:var(--muted)">· mock, nothing is submitted</span></h1>
+  <label>Language <select id="lang"><option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="en">English</option></select></label>
+  <label>Profile <select id="profile"><option value="">none</option></select></label>
+  <button class="s" id="new">New session</button>
+  <button class="s" id="pack">Decision pack</button>
+  <button class="s" onclick="document.body.classList.toggle('glass')">Glass box</button>
+</header>
+<main>
+  <section class="card">
+    <div id="chat" aria-live="polite"></div>
+    <div id="bar">
+      <button id="mic" title="Hold to talk" aria-label="Speak">🎤</button>
+      <input id="text" placeholder="Bolkar ya likhkar bataiye…" autocomplete="off">
+      <button class="s" id="send">Send</button>
+    </div>
+  </section>
+  <aside class="card" id="glass">
+    <div><b>State:</b> <span id="g-state">–</span> · <b>Asking:</b> <span id="g-exp">–</span></div>
+    <h3>Pathway</h3><div id="g-path">–</div>
+    <h3>Facts (source · confidence)</h3><table id="g-facts"></table>
+    <h3>Conflicts</h3><div id="g-conf">none</div>
+    <h3>Last turn</h3><div id="g-lat">–</div>
+    <details><summary>Simulate a document upload (OCR output)</summary>
+      <select id="doctype"><option>electricity_bill</option><option>rent_agreement</option><option>pan_card</option></select>
+      <textarea id="docfields" rows="4">{"state": "gujarat"}</textarea>
+      <button class="s" id="docsend">Ingest document</button>
+    </details>
+    <details><summary>Simulate noisy audio</summary>
+      ASR confidence for typed turns: <input type="range" id="conf" min="0.4" max="1" step="0.05" value="1"> <span id="confv">1.00 (off)</span>
+    </details>
+  </aside>
+</main>
+<script>
+let sid = null;
+const $ = id => document.getElementById(id);
+const voiceLang = { hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
+
+function add(role, text, meta) {
+  const d = document.createElement("div"); d.className = "msg " + role; d.textContent = text;
+  if (meta) { const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
+  $("chat").appendChild(d); $("chat").scrollTop = 1e9;
+}
+function speak(text, lang) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g, "")); u.lang = voiceLang[lang] || "hi-IN"; u.rate = 0.95;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function glass(r, ms) {
+  $("g-state").textContent = r.state; $("g-exp").textContent = r.expecting || "–";
+  const p = r.pathway;
+  $("g-path").innerHTML = `<span class="pill ${p.outcome}">${p.outcome}</span> ${p.rule_id || ""}<br><small>${(p.sources || []).join(", ")}</small>` +
+    (p.branches && p.branches.length ? "<br>" + p.branches.map(b => `if ${JSON.stringify(b.assume)} → ${b.outcome}`).join("<br>") : "");
+  $("g-facts").innerHTML = Object.values(r.facts).map(f =>
+    `<tr><td>${f.name}</td><td>${f.value}</td><td class="${f.confidence < .85 ? "low" : ""}">${f.source} · ${f.confidence.toFixed(2)}${f.confirmed ? "" : " ⚠"}</td></tr>`).join("");
+  $("g-conf").innerHTML = r.conflicts.length ? r.conflicts.map(c => `<span class="warn">${c.slot}: ${c.values.map(v => v.value + " (" + v.source + ")").join(" vs ")}</span>`).join("<br>") : "none";
+  $("g-lat").textContent = `${ms} ms round trip · language ${r.lang}` + (r.pending_confirm.length ? ` · read-back pending: ${r.pending_confirm.map(p => p.name).join(", ")}` : "");
+}
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return res.json();
+}
+async function start() {
+  $("chat").innerHTML = "";
+  const r = await post("/sessions", { profile: $("profile").value || null, lang: $("lang").value });
+  sid = r.session_id; add("a", r.reply); speak(r.reply, r.lang);
+}
+async function send(text, asrConf) {
+  if (!text.trim()) return;
+  const slider = parseFloat($("conf").value);
+  const conf = asrConf ?? (slider < 1 ? slider : null);
+  add("u", text, conf ? `ASR confidence ${conf.toFixed(2)}` : "");
+  const t0 = performance.now();
+  const r = await post(`/sessions/${sid}/turn`, { text, asr_confidence: conf });
+  add("a", r.reply); glass(r, Math.round(performance.now() - t0)); speak(r.reply, r.lang);
+}
+$("send").onclick = () => { send($("text").value); $("text").value = ""; };
+$("text").onkeydown = e => { if (e.key === "Enter") $("send").onclick(); };
+$("new").onclick = start;
+$("pack").onclick = () => sid && window.open(`/sessions/${sid}/casefile.html`, "_blank");
+$("conf").oninput = () => $("confv").textContent = parseFloat($("conf").value).toFixed(2) + ($("conf").value == 1 ? " (off)" : "");
+$("docsend").onclick = async () => {
+  const r = await post(`/sessions/${sid}/document`, { doc_type: $("doctype").value, fields: JSON.parse($("docfields").value) });
+  add("u", `[uploaded ${$("doctype").value}]`); add("a", r.reply); glass(r, 0); speak(r.reply, r.lang);
+};
+// Development microphone: the browser's speech recogniser. Milestone 2 replaces it with an Indian-language ASR service.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const rec = new SR(); rec.interimResults = false; rec.maxAlternatives = 1;
+  $("mic").onclick = () => { rec.lang = voiceLang[$("lang").value]; rec.start(); $("mic").classList.add("on"); };
+  rec.onresult = e => { const a = e.results[0][0]; send(a.transcript, a.confidence || null); };
+  rec.onend = () => $("mic").classList.remove("on");
+} else { $("mic").disabled = true; $("mic").title = "Speech recognition not available in this browser"; }
+fetch("/profiles").then(r => r.json()).then(ps => { ps.forEach(p => $("profile").add(new Option(p, p))); $("profile").value = ps[0] || ""; start(); });
+</script>
+</body>
+</html>

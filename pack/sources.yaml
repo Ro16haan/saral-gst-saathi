@@ -1,0 +1,199 @@
+# Official source pack for the GST registration journey.
+# Every chunk has a stable id (doc#part). Summaries are our own plain-language
+# paraphrase of the official text; always link to and show the official URL.
+# accessed: date the team last checked the page. Re-check before the final demo.
+
+documents:
+  - doc_id: CGST-S22
+    title: "CGST Act, 2017 - Section 22: Persons liable for registration"
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section22_v1.00.html
+    publisher: CBIC
+    accessed: 2026-12-20
+  - doc_id: CGST-S24
+    title: "CGST Act, 2017 - Section 24: Compulsory registration in certain cases"
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section24_v1.00.html
+    publisher: CBIC
+    accessed: 2026-12-20
+  - doc_id: CGST-S25
+    title: "CGST Act, 2017 - Section 25: Procedure for registration"
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section25_v1.00.html
+    publisher: CBIC
+    accessed: 2026-12-20
+  - doc_id: CGST-S10
+    title: "CGST Act, 2017 - Section 10: Composition levy"
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter3/section10_v1.00.html
+    publisher: CBIC
+    accessed: 2026-12-20
+  - doc_id: NT-10-2019
+    title: "Notification No. 10/2019-Central Tax, 7 March 2019 (Rs 40 lakh exemption for exclusive suppliers of goods)"
+    url: https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-10-central-tax-english-2019.pdf
+    publisher: GST Council / CBIC
+    accessed: 2026-12-20
+  - doc_id: NT-14-2019
+    title: "Notification No. 14/2019-Central Tax, 7 March 2019 (composition turnover limit)"
+    url: https://www.gstcouncil.gov.in/cgst-tax-notification?page=35
+    publisher: GST Council / CBIC
+    accessed: 2026-12-20
+  - doc_id: NT-34-2023
+    title: "Notification No. 34/2023-Central Tax, 31 July 2023 (sellers of goods through e-commerce operators)"
+    url: https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-34-2023.pdf
+    publisher: GST Council / CBIC
+    accessed: 2026-12-20
+  - doc_id: INS-03-2025
+    title: "CBIC Instruction No. 03/2025-GST, 17 April 2025 (documents for registration applications)"
+    url: https://cbic-gst.gov.in/pdf/ins-gst-no-03-2025.pdf
+    publisher: CBIC
+    accessed: 2026-12-20
+
+  - doc_id: CIRC-257
+    title: "CBIC Circular No. 257/03/2026-GST, 26 October 2026 (guidelines for GST registration applications)"
+    url: https://thetaxtalk.com/wp-content/uploads/2026/10/Circulars-dated-26.10.2026-257-264.pdf
+    publisher: CBIC (copy of the circular as published; replace with the cbic-gst.gov.in link when available)
+    accessed: 2026-12-21
+
+chunks:
+  - id: CGST-S22#1
+    doc_id: CGST-S22
+    locator: "s.22(1)"
+    summary_en: "A supplier must register in the State it supplies from once its aggregate turnover in a financial year crosses Rs 20 lakh (Rs 10 lakh in special category States)."
+    summary_hi: "Agar ek financial year mein aapka kul turnover Rs 20 lakh se zyada ho jaye, to jis rajya se aap supply karte hain wahan GST registration zaroori hai (special category rajyon mein Rs 10 lakh)."
+  - id: CGST-S22#P3
+    doc_id: CGST-S22
+    locator: "s.22(1), third proviso and Explanation"
+    summary_en: "The Government may raise the Rs 20 lakh limit up to Rs 40 lakh for suppliers who supply only goods. Earning interest on deposits or loans does not stop a supplier counting as 'goods only'."
+    summary_hi: "Jo sirf saamaan (goods) bechte hain, unke liye seema Rs 40 lakh tak badhayi ja sakti hai. Bank byaaj jaisi kamai se 'sirf goods' ki shreni nahin badalti."
+  - id: CGST-S22#EXP
+    doc_id: CGST-S22
+    locator: "s.22, Explanation (i), (iii)"
+    summary_en: "Aggregate turnover counts all supplies the person makes. Special category States are those in Article 279A(4)(g), with the exceptions listed in the Explanation."
+    summary_hi: "Aggregate turnover mein aapki saari supplies gini jaati hain."
+  - id: CGST-S24#i
+    doc_id: CGST-S24
+    locator: "s.24(i)"
+    summary_en: "Anyone making an inter-State taxable supply must register, whatever their turnover."
+    summary_hi: "Agar aap doosre rajya mein taxable saamaan bechte hain, to turnover chahe jitna ho, registration zaroori hai."
+  - id: CGST-S24#ix
+    doc_id: CGST-S24
+    locator: "s.24(ix)"
+    summary_en: "Anyone supplying through an e-commerce operator that must collect tax at source must register, whatever their turnover (subject to notified exemptions)."
+    summary_hi: "Amazon/Flipkart jaise e-commerce platform se bechne waalon ke liye registration zaroori hai, kuch chhooton ko chhodkar jo notification mein di gayi hain."
+  - id: CGST-S25#1
+    doc_id: CGST-S25
+    locator: "s.25(1)"
+    summary_en: "A person who becomes liable must apply within 30 days, in each State where liable."
+    summary_hi: "Registration ki zaroorat banne ke 30 din ke andar apply karna hota hai."
+  - id: CGST-S25#3
+    doc_id: CGST-S25
+    locator: "s.25(3)"
+    summary_en: "A person who is not liable may still register voluntarily."
+    summary_hi: "Zaroorat na ho tab bhi aap apni marzi se registration le sakte hain."
+  - id: CGST-S25#6
+    doc_id: CGST-S25
+    locator: "s.25(6), (6A)"
+    summary_en: "A PAN is required to get registered, and Aadhaar authentication or proof of possession is required."
+    summary_hi: "Registration ke liye PAN zaroori hai, aur Aadhaar se pehchaan ki pushti karni hoti hai."
+  - id: CGST-S10#limit
+    doc_id: CGST-S10
+    locator: "s.10(1)"
+    summary_en: "The composition scheme is open to small taxpayers below a turnover limit in the preceding financial year, which the Government may raise up to Rs 1.5 crore."
+    summary_hi: "Composition scheme chhote vyapariyon ke liye hai jinka pichhle saal ka turnover tay seema se kam ho."
+  - id: CGST-S10#2c
+    doc_id: CGST-S10
+    locator: "s.10(2)(c)"
+    summary_en: "A person who makes inter-State outward supplies of goods or services cannot opt for the composition scheme."
+    summary_hi: "Jo doosre rajyon mein saamaan ya seva bechte hain, woh composition scheme nahin le sakte."
+  - id: NT-14-2019#1
+    doc_id: NT-14-2019
+    locator: "Notification 14/2019-CT, para 1"
+    summary_en: "The composition turnover limit was raised to Rs 1.5 crore (with a lower limit for some States)."
+    summary_hi: "Composition scheme ki seema Rs 1.5 crore kar di gayi (kuch rajyon mein kam)."
+  - id: NT-10-2019#1
+    doc_id: NT-10-2019
+    locator: "Notification 10/2019-CT, opening para"
+    summary_en: "From 1 April 2019, a person who supplies only goods and whose aggregate turnover is up to Rs 40 lakh is exempt from registration, except in the cases below."
+    summary_hi: "1 April 2019 se, jo sirf goods bechte hain aur turnover Rs 40 lakh tak hai, unhe registration se chhoot hai (kuch apvaadon ko chhodkar)."
+  - id: NT-10-2019#a
+    doc_id: NT-10-2019
+    locator: "Notification 10/2019-CT, exception (a)"
+    summary_en: "The Rs 40 lakh exemption does not apply to anyone who must register compulsorily under Section 24."
+    summary_hi: "Section 24 ke tahat zaroori registration waalon ko Rs 40 lakh ki chhoot nahin milti."
+  - id: NT-10-2019#b
+    doc_id: NT-10-2019
+    locator: "Notification 10/2019-CT, exception (b) and Table"
+    summary_en: "The Rs 40 lakh exemption does not apply to suppliers of ice cream and edible ice, pan masala (tariff item 2106 90 20), or tobacco and its substitutes."
+    summary_hi: "Ice cream, pan masala (2106 90 20) aur tambaaku bechne waalon ko Rs 40 lakh ki chhoot nahin milti."
+  - id: NT-10-2019#c
+    doc_id: NT-10-2019
+    locator: "Notification 10/2019-CT, exception for listed States"
+    summary_en: "The Rs 40 lakh exemption does not apply to intra-State suppliers in the States listed in the notification (Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Puducherry, Sikkim, Telangana, Tripura, Uttarakhand), as amended."
+    summary_hi: "Notification mein di gayi kuch rajyon mein Rs 40 lakh ki chhoot laagu nahin hoti."
+  - id: NT-34-2023#1
+    doc_id: NT-34-2023
+    locator: "Notification 34/2023-CT, conditions (i)-(iii)"
+    summary_en: "From 1 October 2023, small sellers of goods through e-commerce operators need not register if they make no inter-State supply of goods, sell through e-commerce in only one State, have a PAN, and meet the other listed conditions, including getting an enrolment number."
+    summary_hi: "1 October 2023 se, chhote online vikreta jo sirf ek rajya mein bechte hain aur doosre rajya mein supply nahin karte, unhe kuch sharton par registration nahin chahiye."
+  - id: INS-03-2025#ppob-owned
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, para 6A (owned premises)"
+    summary_en: "For owned premises, upload any one of: latest property tax receipt, municipal khata copy, or electricity bill (a water bill or similar also works)."
+    summary_hi: "Apni jagah ho to: property tax receipt, khata copy ya bijli ka bill - inmein se koi ek."
+  - id: INS-03-2025#ppob-rented
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, para 6A (rented or leased premises)"
+    summary_en: "For rented premises, upload the rent or lease agreement plus one ownership document of the landlord; if the agreement is unregistered, also the landlord's identity proof. If the electricity or water bill is in the tenant's name, that bill with the agreement is enough."
+    summary_hi: "Kiraye ki jagah ho to: rent agreement aur makaan-maalik ka ek ownership document; agreement registered na ho to maalik ka ID proof bhi."
+  - id: INS-03-2025#ppob-consent
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, para 6A (consent or shared premises)"
+    summary_en: "For shared or consent premises without an agreement, upload a plain-paper consent letter from the owner, the owner's identity proof, and one ownership document."
+    summary_hi: "Kisi aur ki jagah (consent) ho to: maalik ka consent letter, maalik ka ID proof aur ek ownership document."
+  - id: INS-03-2025#ppob-noagreement
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, para 6A (rent agreement not available)"
+    summary_en: "If no rent agreement is available, an affidavit saying so (on non-judicial stamp paper, before a magistrate or notary) plus a document showing possession, such as an electricity bill in the applicant's name, can be used."
+    summary_hi: "Rent agreement na ho to: notary ke saamne affidavit aur apne naam ka bijli bill jaisa kabze ka saboot."
+  - id: INS-03-2025#partnership
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, constitution documents"
+    summary_en: "A partnership firm uploads its partnership deed. Officers should not ask for Udyam, shop establishment or trade licence documents."
+    summary_hi: "Partnership firm ko partnership deed lagani hoti hai."
+  - id: INS-03-2025#noextra
+    doc_id: INS-03-2025
+    locator: "Instruction 03/2025, para 8"
+    summary_en: "Officers should not ask for documents beyond the listed ones, except with the approval of the Deputy or Assistant Commissioner."
+    summary_hi: "Adhikari list ke bahar ke documents aam taur par nahin maang sakte."
+  - id: CIRC-257#annex3-owned
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure III (owned premises)"
+    summary_en: "For owned premises, upload any one document in your name for the declared address: latest property tax receipt, municipal khata, property identification document, latest electricity bill or latest water bill."
+    summary_hi: "Apni jagah ho to, apne naam ka koi ek document: property tax receipt, khata, bijli ya paani ka bill."
+  - id: CIRC-257#annex3-rented
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure III (rented or leased premises)"
+    summary_en: "For rented premises with a registered agreement, the registered agreement is enough. Otherwise upload the rent or lease agreement plus one document in the landlord's name for the premises."
+    summary_hi: "Kiraye ki jagah: registered agreement ho to wahi kaafi hai; warna agreement aur makaan-maalik ke naam ka ek document."
+  - id: CIRC-257#q24
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure I, FAQ Q.24"
+    summary_en: "With an unregistered rent agreement, upload the agreement and a document in the landlord's name for the premises."
+    summary_hi: "Agreement registered na ho to agreement aur maalik ke naam ka ek document."
+  - id: CIRC-257#q25
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure I, FAQ Q.25"
+    summary_en: "If no rent or lease agreement is available, upload an undertaking in the Annexure V format that you possess the premises, plus a proof of the premises in your own name for the declared address."
+    summary_hi: "Rent agreement na ho to: Annexure V format mein undertaking, aur pate ka apne naam ka ek saboot."
+  - id: CIRC-257#annex3-noagreement
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure III (rent agreement not available)"
+    summary_en: "Where no rent agreement is available: the undertaking (Annexure V) plus one owned-premises document in the applicant's or the owner's name."
+    summary_hi: "Rent agreement na ho to: undertaking (Annexure V) aur aapke ya maalik ke naam ka ek document."
+  - id: CIRC-257#annex5
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure V"
+    summary_en: "Standard format of the undertaking for GST registration where no rent agreement exists."
+    summary_hi: "Rent agreement na hone par GST registration ke liye undertaking ka tay format."
+  - id: CIRC-257#annex3-consent
+    doc_id: CIRC-257
+    locator: "Circular 257/03/2026-GST, Annexure III (consent basis) and Annexure VI"
+    summary_en: "For premises used with the owner's consent, upload a consent letter in the Annexure VI format plus one document in the consenting owner's name."
+    summary_hi: "Maalik ki ijaazat se jagah: Annexure VI format mein consent letter aur maalik ke naam ka ek document."

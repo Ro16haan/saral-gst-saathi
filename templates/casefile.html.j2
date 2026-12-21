@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST registration decision pack · {{ cf.business.get('trade_name', cf.session_id) }}</title>
+<style>
+  :root { --ink:#1d1f23; --muted:#5d6370; --line:#dde1e7; --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e; --info:#2456a6; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); max-width: 880px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .banner { border: 2px solid var(--ink); padding: 12px 16px; border-radius: 8px; margin: 16px 0; }
+  .banner b { font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; white-space: nowrap; }
+  .APPLICABLE,.REQUIRED,.HAVE,.MET,.FILLED { color: var(--ok); } .CONDITIONAL,.UNKNOWN { color: var(--warn); }
+  .NOT_APPLICABLE,.NOT_REQUIRED { color: var(--muted); } .UNRESOLVED,.MISSING,.NOT_MET { color: var(--bad); }
+  .src { font-size: 12px; color: var(--info); } .watermark { color: var(--bad); font-weight: 700; letter-spacing: .05em; }
+  pre { white-space: pre-wrap; background: #f6f7f9; padding: 12px; border-radius: 6px; font-size: 13px; }
+  ul.blockers li { color: var(--bad); }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+<p class="watermark">PREPARATION AID · NOT AN APPROVAL · NOTHING SUBMITTED</p>
+<h1>GST registration: regulatory-readiness decision pack</h1>
+<p class="muted">Session {{ cf.session_id }} · generated {{ cf.generated_at }} · rules v{{ cf.rules_version }}
+{% if cf.business.get('trade_name') %} · {{ cf.business.trade_name }}{% endif %}</p>
+
+<div class="banner">
+  <span class="pill {{ cf.pathway.outcome.value }}">{{ cf.pathway.outcome.value }}</span>
+  <b>{{ outcome_words[cf.pathway.outcome.value]['en'] if cf.pathway.outcome.value in outcome_words else cf.pathway.outcome.value }}</b>
+  <p>{{ cf.pathway.explanation }}</p>
+  {% if cf.pathway.branches %}
+  <p>Depends on an unclear point:</p>
+  <ul>{% for b in cf.pathway.branches %}<li>If {% for k, v in b.assume.items() %}{{ k }} = {{ v }}{% endfor %} → <span class="pill {{ b.outcome }}">{{ b.outcome }}</span> ({{ b.rule_id }})</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="src">Rule {{ cf.pathway.rule_id or '—' }} · sources: {{ cf.pathway.sources | join(', ') }}</p>
+  <p><b>Next step:</b> {{ cf.next_action }}</p>
+  <p><b>Ready to apply:</b> {{ 'Yes' if cf.ready_to_apply else 'No' }}</p>
+</div>
+
+{% if cf.blockers %}<h2>Blockers</h2><ul class="blockers">{% for b in cf.blockers %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+{% if cf.open_questions %}<h2>Open questions</h2><ul>{% for q in cf.open_questions %}<li>{{ q }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Business facts and where they came from</h2>
+<table><tr><th>Fact</th><th>Value</th><th>Source</th><th>Evidence</th><th>Confidence</th></tr>
+{% for f in cf.facts %}<tr><td>{{ f.name }}</td><td>{{ f.value }}</td><td>{{ f.source }}{% if not f.confirmed %} (unconfirmed){% endif %}</td><td>{{ f.evidence }}</td><td>{{ '%.2f'|format(f.confidence) }}</td></tr>{% endfor %}
+</table>
+
+{% if cf.pathway_history|length > 1 %}
+<h2>How the result changed during the conversation</h2>
+<table><tr><th>Turn</th><th>Outcome</th><th>Rule</th></tr>
+{% for h in cf.pathway_history %}<tr><td>{{ h.turn }}</td><td><span class="pill {{ h.outcome }}">{{ h.outcome }}</span></td><td>{{ h.rule_id or '—' }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+<h2>Requirements</h2>
+<table><tr><th>Requirement</th><th>Status</th><th>Note</th><th>Sources</th></tr>
+{% for r in cf.requirements %}<tr><td>{{ r.title }}</td><td><span class="pill {{ r.status.value }}">{{ r.status.value }}</span></td><td>{{ r.note }}</td><td class="src">{{ r.sources|join(', ') }}</td></tr>{% endfor %}
+</table>
+
+{% if cf.composition_checks %}
+<h2>Composition scheme: condition checks</h2>
+<table><tr><th>Condition</th><th>Result</th><th>Note</th><th>Sources</th></tr>
+{% for r in cf.composition_checks %}<tr><td>{{ r.title }}</td><td><span class="pill {{ r.status.value }}">{{ r.status.value }}</span></td><td>{{ r.note }}</td><td class="src">{{ r.sources|join(', ') }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+{% if cf.documents %}
+<h2>Document checklist</h2>
+<table><tr><th>Document</th><th>Status</th><th>Notes and alternatives</th><th>Sources</th></tr>
+{% for d in cf.documents %}<tr><td>{{ d.title }}</td><td><span class="pill {{ d.status }}">{{ d.status }}</span></td><td>{{ d.note }}{% if d.note and d.alternatives %} {% endif %}{{ d.alternatives }}</td><td class="src">{{ d.sources|join(', ') }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+{% if cf.mock_application %}
+<h2>Mock application <span class="watermark">{{ cf.mock_application.watermark }}</span></h2>
+<p class="muted">{{ cf.mock_application.form }}. Filled only from confirmed facts.</p>
+<table><tr><th>Field</th><th>Value</th><th>Status</th><th>Evidence</th></tr>
+{% for r in cf.mock_application.fields %}<tr><td>{{ r.field }}</td><td>{{ r.value or '' }}</td><td><span class="pill {{ 'FILLED' if r.value else 'UNKNOWN' }}">{{ 'FILLED' if r.value else 'BLANK' }}</span></td><td>{{ r.evidence }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+{% if cf.escalation %}
+<h2>Escalation draft ({{ cf.escalation.status }})</h2>
+<p><b>To:</b> {{ cf.escalation.to }}<br><b>Subject:</b> {{ cf.escalation.subject }}</p>
+<pre>{{ cf.escalation.body }}</pre>{% endif %}
+
+<h2>Sources</h2>
+<table><tr><th>ID</th><th>Document</th><th>What it says (our summary)</th></tr>
+{% for id, c in cf.sources.items() %}<tr><td class="src">{{ id }}</td><td><a href="{{ c.url }}">{{ c.title }}</a>, {{ c.locator }}<br><span class="muted">checked {{ c.accessed }}</span></td><td>{{ c.summary_en }}</td></tr>{% endfor %}
+</table>
+
+<h2>Known limitations</h2>
+<ul>{% for l in cf.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<p class="muted">{{ cf.disclaimer }}</p>
+</body>
+</html>
